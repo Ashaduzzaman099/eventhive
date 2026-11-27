@@ -1,8 +1,8 @@
 import { Pool } from "pg";
-import { config } from "../config/index.js";
+import { env } from "../config/index.js";
 
 export const pool = new Pool({
-  connectionString: config.DATABASE_URL
+  connectionString: env.DATABASE_URL
 });
 
 export const initDB = async (): Promise<void> => {

@@ -1,14 +1,14 @@
 import app from "./app.js";
-import { config } from "./config/index.js";
-import { initDB, pool } from "./db/index.js";
+import { env } from "./config/index.js";
+import { initDB, pool } from "./db/env.js";
 
 
 const main = async () => {
   try {
     await initDB();
 
-    app.listen(config.PORT, () => {
-      console.log(`EventHive server running on port ${config.PORT}`);
+    app.listen(env.PORT, () => {
+      console.log(`EventHive server running on port ${env.PORT}`);
     });
   } catch (error) {
     console.error("Server startup failed:", error);

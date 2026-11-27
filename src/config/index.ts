@@ -1,12 +1,20 @@
-import dotenv from "dotenv"
-import path from "path";
-dotenv.config({
-  path: path.join(process.cwd(), ".env"),
+import dotenv from "dotenv";
+import { z } from "zod";
+
+dotenv.config();
+
+const envSchema = z.object({
+  PORT: z.coerce.number().default(5000),
+  DATABASE_URL: z.string().min(1),
+  JWT_SECRET: z.string().min(1),
+  JWT_EXPIRES_IN: z.string().default("1d"),
 });
 
-export const config = {
-  PORT: Number(process.env.PORT) || 5000,
-  DATABASE_URL: process.env.DATABASE_URL as string,
-  JWT_SECRET: process.env.JWT_SECRET as string,
-  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "1d",
-};
+const parsedEnv = envSchema.safeParse(process.env);
+
+if (!parsedEnv.success) {
+  console.error("Invalid environment variables:", parsedEnv.error.flatten().fieldErrors);
+  process.exit(1);
+}
+
+export const env = parsedEnv.data;

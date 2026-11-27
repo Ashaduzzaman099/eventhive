@@ -11,7 +11,7 @@ const signup = async (
 
     res.status(201).json({
       success: true,
-      message: "User registered successfully.",
+      message: "User registered successfully",
       data: user,
     });
   } catch (error) {
