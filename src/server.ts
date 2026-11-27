@@ -1,6 +1,6 @@
 import app from "./app.js";
-import { env } from "./config/index.js";
-import { initDB, pool } from "./db/env.js";
+import { initDB, pool } from "./config/db.js";
+import { env } from "./config/env.js";
 
 
 const main = async () => {

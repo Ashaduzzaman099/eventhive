@@ -1,4 +1,4 @@
-import { pool } from "../../db/env.js";
+import { pool } from "../../config/db.js";
 import type { CreateUserInput, User } from "../../types/auth.type.js";
 
 const findUserByEmail = async (email: string): Promise<User | null> => {

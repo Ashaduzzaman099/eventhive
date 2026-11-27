@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import { env } from "../config/index.js";
+import { env } from "./env.js";
 
 export const pool = new Pool({
   connectionString: env.DATABASE_URL
