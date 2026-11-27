@@ -1,7 +1,5 @@
 import type { NextFunction, Response, Request } from "express";
-import { signupUser } from "./auth.service.js";
-
-
+import { authService } from "./auth.service.js";
 
 const signup = async (
   req: Request,
@@ -9,7 +7,7 @@ const signup = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const user = await signupUser(req.body);
+    const user = await authService.signupUser(req.body);
 
     res.status(201).json({
       success: true,

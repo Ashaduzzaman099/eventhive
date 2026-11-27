@@ -1,11 +1,7 @@
 import { pool } from "../../db/index.js";
 import type { CreateUserInput, User } from "../../types/auth.type.js";
 
-
-
-
-
-export const findUserByEmail = async (email: string): Promise<User | null> => {
+const findUserByEmail = async (email: string): Promise<User | null> => {
   const result = await pool.query<User>(
     `SELECT *
      FROM users
@@ -16,7 +12,7 @@ export const findUserByEmail = async (email: string): Promise<User | null> => {
   return result.rows[0] ?? null;
 };
 
-export const createUser = async (userData: CreateUserInput) => {
+const createUser = async (userData: CreateUserInput) => {
   const { name, email, password, role } = userData;
 
   const result = await pool.query<User>(
@@ -28,3 +24,8 @@ export const createUser = async (userData: CreateUserInput) => {
 
   return result.rows[0];
 };
+
+export const authRepository ={
+    findUserByEmail,
+    createUser,
+}
