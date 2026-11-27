@@ -3,7 +3,7 @@ import { signupUser } from "./auth.service.js";
 
 
 
-export const signup = async (
+const signup = async (
   req: Request,
   res: Response,
   next: NextFunction
@@ -19,4 +19,8 @@ export const signup = async (
   } catch (error) {
     next(error);
   }
+};
+
+export const authController = {
+  signup,
 };
