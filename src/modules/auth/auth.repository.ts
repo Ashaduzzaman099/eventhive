@@ -1,5 +1,5 @@
 import { pool } from "../../config/db.js";
-import type { CreateUserInput, User } from "../../types/auth.type.js";
+import type { AuthUser, CreateUserInput, User } from "../../types/auth.type.js";
 
 const findUserByEmail = async (email: string): Promise<User | null> => {
   const result = await pool.query<User>(
@@ -25,7 +25,21 @@ const createUser = async (userData: CreateUserInput) => {
   return result.rows[0];
 };
 
+const findUserForLogin = async (
+  email: string
+): Promise<AuthUser | null> => {
+  const result = await pool.query<AuthUser>(
+    `SELECT id, name, email, password, role, created_at, updated_at
+     FROM users
+     WHERE email = $1`,
+    [email]
+  );
+
+  return result.rows[0] ?? null;
+};
+
 export const authRepository ={
     findUserByEmail,
     createUser,
+    findUserForLogin,
 }

@@ -18,3 +18,11 @@ export interface CreateUserInput {
   password: string;
   role: "attendee" | "organizer";
 }
+
+export interface AuthUser extends User {
+  password: string;
+}
+export interface LoginInput {
+  email: string;
+  password: string;
+}
