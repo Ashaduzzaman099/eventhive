@@ -1,0 +1,22 @@
+import type { NextFunction, Response, Request } from "express";
+import { signupUser } from "./auth.service.js";
+
+
+
+export const signup = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const user = await signupUser(req.body);
+
+    res.status(201).json({
+      success: true,
+      message: "User registered successfully.",
+      data: user,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
