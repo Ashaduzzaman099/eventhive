@@ -4,7 +4,7 @@ import type { UserRole } from "../types/auth.type.js";
 import { AppError } from "../utils/app-error.js";
 
 // Verify JWT
-export const authenticate = (
+const authenticate = (
   req: Request,
   _res: Response,
   next: NextFunction,
@@ -70,7 +70,7 @@ export const authenticate = (
 
 // Role-based authorization
 export const authorizeRole = (...allowedRoles: UserRole[]) => {
-  return (req: Request, res: Response, next: NextFunction): void => {
+  return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.user) {
       next(new AppError(401, "Authentication required"));
       return;
@@ -83,4 +83,9 @@ export const authorizeRole = (...allowedRoles: UserRole[]) => {
 
     next();
   };
+};
+
+export const authMiddleware = {
+  authenticate,
+  authorizeRole,
 };

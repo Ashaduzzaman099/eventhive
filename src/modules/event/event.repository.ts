@@ -86,7 +86,7 @@ const getEventById = async (id: number) => {
   return result.rows[0] ?? null;
 };
 
-export const enentRepository = {
+export const eventRepository = {
   createEvent,
   getAllEvents,
   getEventById,
