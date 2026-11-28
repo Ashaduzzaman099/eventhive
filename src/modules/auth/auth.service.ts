@@ -82,7 +82,7 @@ export const loginUser = async (input: LoginInput) => {
   },
   jwtSecret as Secret,
   {
-    expiresIn: "1d",
+    expiresIn: "7d",
   }
 );
 
@@ -101,4 +101,5 @@ export const loginUser = async (input: LoginInput) => {
 
 export const authService={
     signupUser,
+    loginUser,
 }
