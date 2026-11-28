@@ -94,10 +94,13 @@ const updateEvent = async (
     throw new AppError(400, "Invalid update fields");
   }
 
-  // Further field validation and transaction logic
-  // will be implemented in the next step.
+  const updatedEvent = await eventRepository.updateEvent(id, updateData);
 
-  return event;
+  if (!updatedEvent) {
+    throw new AppError(404, "Event not found");
+  }
+
+  return updatedEvent;
 };
 
 export const eventService = {
