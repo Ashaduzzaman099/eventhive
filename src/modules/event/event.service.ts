@@ -51,8 +51,11 @@ const getEventById = async (id: number) => {
   return event;
 };
 
+const updateEvent = async () => {};
+
 export const eventService = {
   createEvent,
   getAllEvents,
   getEventById,
+  updateEvent,
 };

@@ -15,6 +15,7 @@ router.patch(
   "/:id",
   authMiddleware.authenticate,
   authMiddleware.authorizeRole("organizer"),
+  eventController.updateEvent,
 );
 
 export const eventRouter = router;
