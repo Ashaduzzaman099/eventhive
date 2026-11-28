@@ -52,7 +52,7 @@ const getEventById = async (
 
     res.status(200).json({
       success: true,
-      message: "Event retrieved successfully.",
+      message: "Event retrieved successfully",
       data: event,
     });
   } catch (error) {
