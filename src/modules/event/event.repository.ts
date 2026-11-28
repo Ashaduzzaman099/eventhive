@@ -70,13 +70,13 @@ const getEventById = async (id: number) => {
        e.available_seats,
        e.price,
        e.organizer_id,
-       e.created_at,
-       e.updated_at,
        json_build_object(
          'id', u.id,
          'name', u.name,
          'email', u.email
-       ) AS organizer
+       ) AS organizer,
+       e.created_at,
+       e.updated_at
      FROM events e
      INNER JOIN users u ON e.organizer_id = u.id
      WHERE e.id = $1`,

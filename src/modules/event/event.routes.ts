@@ -1,0 +1,15 @@
+import { Router } from "express";
+import { authMiddleware } from "../../middleware/auth.middleware.js";
+import { eventController } from "./event.controller.js";
+
+const router = Router();
+router.post(
+  "/",
+  authMiddleware.authenticate,
+  authMiddleware.authorizeRole("organizer"),
+  eventController.createEvent,
+);
+router.get("/", eventController.getAllEvents);
+router.get("/:id", eventController.getEventById);
+
+export const eventRouter = router;
