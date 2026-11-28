@@ -1,5 +1,6 @@
 import { pool } from "../../config/db.js";
 import type { CreateEventInput } from "../../types/event.type.js";
+import { AppError } from "../../utils/app-error.js";
 
 const createEvent = async (eventData: CreateEventInput) => {
   const {
@@ -86,8 +87,103 @@ const getEventById = async (id: number) => {
   return result.rows[0] ?? null;
 };
 
+const updateEvent = async (id: number, updateData: Record<string, unknown>) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // 1. Lock event row
+    const eventResult = await client.query(
+      `SELECT * FROM events WHERE id = $1 FOR UPDATE`,
+      [id],
+    );
+
+    if (eventResult.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    const event = eventResult.rows[0];
+
+    // 2. Calculate confirmed tickets sold
+    let availableSeats = event.available_seats;
+
+    if (updateData.total_seats !== undefined) {
+      const bookingResult = await client.query(
+        `SELECT COALESCE(SUM(tickets_booked), 0) AS sold
+         FROM bookings
+         WHERE event_id = $1 AND status = 'confirmed'`,
+        [id],
+      );
+
+      const sold = Number(bookingResult.rows[0].sold);
+
+      availableSeats = Number(updateData.total_seats) - sold;
+
+      if (availableSeats < 0) {
+        throw new AppError(
+          400,
+          "Total seats cannot be less than confirmed tickets sold",
+        );
+      }
+    }
+
+    // 3. Allowlist
+    const allowedFields = [
+      "title",
+      "description",
+      "category",
+      "date",
+      "location",
+      "total_seats",
+      "price",
+    ];
+
+    const fields = Object.keys(updateData).filter((field) =>
+      allowedFields.includes(field),
+    );
+
+    const values: unknown[] = [];
+    const setClauses: string[] = [];
+
+    fields.forEach((field) => {
+      values.push(updateData[field]);
+      setClauses.push(`${field} = $${values.length}`);
+    });
+
+    if (updateData.total_seats !== undefined) {
+      values.push(availableSeats);
+      setClauses.push(`available_seats = $${values.length}`);
+    }
+
+    setClauses.push("updated_at = CURRENT_TIMESTAMP");
+
+    // 4. Execute update
+    values.push(id);
+
+    const result = await client.query(
+      `UPDATE events
+       SET ${setClauses.join(", ")}
+       WHERE id = $${values.length}
+       RETURNING *`,
+      values,
+    );
+
+    await client.query("COMMIT");
+
+    return result.rows[0];
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 export const eventRepository = {
   createEvent,
   getAllEvents,
   getEventById,
+  updateEvent,
 };
