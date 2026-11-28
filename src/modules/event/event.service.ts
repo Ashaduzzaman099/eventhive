@@ -51,7 +51,54 @@ const getEventById = async (id: number) => {
   return event;
 };
 
-const updateEvent = async () => {};
+const updateEvent = async (
+  id: number,
+  organizerId: number,
+  updateData: Record<string, unknown>,
+) => {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError(400, "Invalid event ID");
+  }
+
+  const event = await eventRepository.getEventById(id);
+
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+
+  if (event.organizer_id !== organizerId) {
+    throw new AppError(403, "You are not authorized to update this event");
+  }
+
+  const allowedFields = [
+    "title",
+    "description",
+    "category",
+    "date",
+    "location",
+    "total_seats",
+    "price",
+  ];
+
+  const fields = Object.keys(updateData);
+
+  if (fields.length === 0) {
+    throw new AppError(400, "At least one field is required");
+  }
+
+  const invalidFields = fields.filter(
+    (field) => !allowedFields.includes(field),
+  );
+
+  if (invalidFields.length > 0) {
+    throw new AppError(400, "Invalid update fields");
+  }
+
+  // Further field validation and transaction logic
+  // will be implemented in the next step.
+
+  return event;
+};
 
 export const eventService = {
   createEvent,
