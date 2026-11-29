@@ -1,6 +1,31 @@
 import type { NextFunction, Request, Response } from "express";
 import { bookingService } from "./booking.service.js";
 
+const createBookingController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { event_id, tickets_booked } = req.body;
+
+    const booking = await bookingService.createBooking({
+      eventId: Number(event_id),
+      ticketsBooked: Number(tickets_booked),
+      userId: req.user!.id,
+      role: req.user!.role,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Booking created successfully.",
+      data: booking,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getMyBookingsController = async (
   req: Request,
   res: Response,
@@ -22,5 +47,6 @@ const getMyBookingsController = async (
 };
 
 export const bookingController = {
+  createBookingController,
   getMyBookingsController,
 };
