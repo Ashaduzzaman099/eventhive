@@ -1,0 +1,35 @@
+import type { CreateBookingInput } from "../../types/booking.type.js";
+import { bookingRepository } from "./booking.repository.js";
+
+const createBooking = async (input: CreateBookingInput) => {
+  return bookingRepository.withTransaction(async (client) => {
+    const event = await bookingRepository.findEventForBooking(
+      client,
+      input.eventId,
+    );
+
+    if (!event) {
+      throw new Error("EVENT_NOT_FOUND");
+    }
+
+    if (input.role === "organizer" && event.organizer_id === input.userId) {
+      throw new Error("CANNOT_BOOK_OWN_EVENT");
+    }
+
+    if (new Date(event.date).getTime() < Date.now()) {
+      throw new Error("EVENT_ALREADY_PASSED");
+    }
+
+    if (!Number.isInteger(input.ticketsBooked) || input.ticketsBooked <= 0) {
+      throw new Error("INVALID_TICKET_QUANTITY");
+    }
+
+    if (event.available_seats < input.ticketsBooked) {
+      throw new Error("INSUFFICIENT_SEATS");
+    }
+  });
+};
+
+export const bookingService = {
+  createBooking,
+};

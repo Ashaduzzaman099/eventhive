@@ -34,7 +34,45 @@ const findEventForBooking = async (client: PoolClient, eventId: number) => {
   return result.rows[0] ?? null;
 };
 
+const updateAvailableSeats = async (
+  client: PoolClient,
+  eventId: number,
+  ticketsBooked: number,
+) => {
+  await client.query(
+    `UPDATE events
+     SET available_seats = available_seats - $1
+     WHERE id = $2`,
+    [ticketsBooked, eventId],
+  );
+};
+
+const insertBooking = async (
+  client: PoolClient,
+  attendeeId: number,
+  eventId: number,
+  ticketsBooked: number,
+  totalPrice: number,
+) => {
+  const result = await client.query(
+    `INSERT INTO bookings (
+      event_id,
+      attendee_id,
+      tickets_booked,
+      total_price,
+      status
+    )
+    VALUES ($1, $2, $3, $4, 'confirmed')
+    RETURNING *`,
+    [eventId, attendeeId, ticketsBooked, totalPrice],
+  );
+
+  return result.rows[0];
+};
+
 export const bookingRepository = {
   withTransaction,
   findEventForBooking,
+  updateAvailableSeats,
+  insertBooking,
 };
