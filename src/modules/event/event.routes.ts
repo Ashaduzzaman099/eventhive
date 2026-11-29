@@ -17,5 +17,11 @@ router.patch(
   authMiddleware.authorizeRole("organizer"),
   eventController.updateEvent,
 );
+router.delete(
+  "/:id",
+  authMiddleware.authenticate,
+  authMiddleware.authorizeRole("organizer"),
+  eventController.deleteEvent,
+);
 
 export const eventRouter = router;

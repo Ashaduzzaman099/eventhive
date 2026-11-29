@@ -124,7 +124,7 @@ const updateEvent = async (id: number, updateData: Record<string, unknown>) => {
       if (availableSeats < 0) {
         throw new AppError(
           400,
-          "Total seats cannot be less than confirmed tickets sold",
+          "validation failure / empty body / total_seats below tickets sold",
         );
       }
     }
@@ -202,7 +202,7 @@ const deleteEvent = async (id: number, organizerId: number) => {
     }
 
     if (Number(eventResult.rows[0].organizer_id) !== organizerId) {
-      throw new AppError(403, "You are not authorized to delete this event");
+      throw new AppError(403, "not the owner");
     }
 
     // 2. Check confirmed bookings
@@ -218,7 +218,7 @@ const deleteEvent = async (id: number, organizerId: number) => {
     if (bookingResult.rows.length > 0) {
       throw new AppError(
         400,
-        "Cannot delete event with confirmed bookings",
+        "event has confirmed bookings",
       );
     }
 

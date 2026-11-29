@@ -104,24 +104,22 @@ const updateEvent = async (
 };
 
 const deleteEvent = async (id: number, organizerId: number) => {
-  // 1. Validate event ID
+ 
   if (!Number.isInteger(id) || id <= 0) {
     throw new AppError(400, "Invalid event ID");
   }
 
-  // 2. Check event existence
   const event = await eventRepository.getEventById(id);
 
   if (!event) {
     throw new AppError(404, "Event not found");
   }
 
-  // 3. Check ownership
+
   if (event.organizer_id !== organizerId) {
-    throw new AppError(403, "You are not authorized to delete this event");
+    throw new AppError(403, "not the owner");
   }
 
-  // 4. Delete event through repository
   const deleted = await eventRepository.deleteEvent(id, organizerId);
 
   if (!deleted) {
