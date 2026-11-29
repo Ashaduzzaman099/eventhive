@@ -181,9 +181,68 @@ const updateEvent = async (id: number, updateData: Record<string, unknown>) => {
   }
 };
 
+const deleteEvent = async (id: number, organizerId: number) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // 1. Lock event and verify ownership
+    const eventResult = await client.query(
+      `SELECT id, organizer_id
+       FROM events
+       WHERE id = $1
+       FOR UPDATE`,
+      [id],
+    );
+
+    if (eventResult.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return false;
+    }
+
+    if (Number(eventResult.rows[0].organizer_id) !== organizerId) {
+      throw new AppError(403, "You are not authorized to delete this event");
+    }
+
+    // 2. Check confirmed bookings
+    const bookingResult = await client.query(
+      `SELECT id
+       FROM bookings
+       WHERE event_id = $1
+       AND status = 'confirmed'
+       LIMIT 1`,
+      [id],
+    );
+
+    if (bookingResult.rows.length > 0) {
+      throw new AppError(
+        400,
+        "Cannot delete event with confirmed bookings",
+      );
+    }
+
+    // 3. Delete event
+    await client.query(
+      `DELETE FROM events WHERE id = $1`,
+      [id],
+    );
+
+    await client.query("COMMIT");
+
+    return true;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 export const eventRepository = {
   createEvent,
   getAllEvents,
   getEventById,
   updateEvent,
+  deleteEvent,
 };
