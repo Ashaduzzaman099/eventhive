@@ -48,6 +48,11 @@ const createBooking = async (input: CreateBookingInput) => {
   });
 };
 
+const getMyBookings = async (userId: number) => {
+  return await bookingRepository.findBookingsByUserId(userId);
+};
+
 export const bookingService = {
   createBooking,
+  getMyBookings,
 };

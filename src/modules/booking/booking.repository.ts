@@ -70,9 +70,37 @@ const insertBooking = async (
   return result.rows[0];
 };
 
+const findBookingsByUserId = async (userId: number) => {
+  const result = await pool.query(
+    `SELECT
+      b.id,
+      b.event_id,
+      b.attendee_id,
+      b.tickets_booked,
+      b.total_price,
+      b.status,
+      b.created_at,
+      b.updated_at,
+      json_build_object(
+        'id', e.id,
+        'title', e.title,
+        'date', e.date,
+        'location', e.location
+      ) AS event
+    FROM bookings b
+    INNER JOIN events e ON e.id = b.event_id
+    WHERE b.attendee_id = $1
+    ORDER BY b.created_at DESC`,
+    [userId],
+  );
+
+  return result.rows;
+};
+
 export const bookingRepository = {
   withTransaction,
   findEventForBooking,
   updateAvailableSeats,
   insertBooking,
+  findBookingsByUserId,
 };
