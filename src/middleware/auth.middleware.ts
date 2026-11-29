@@ -14,7 +14,7 @@ const authenticate = (
 
     // 1. Check authorization header
     if (!authHeader) {
-      throw new AppError(401, "Authentication required");
+      throw new AppError(401, "missing/invalid token");
     }
 
     // 2. Support Bearer and plain JWT
@@ -23,7 +23,7 @@ const authenticate = (
       : authHeader.trim();
 
     if (!token) {
-      throw new AppError(401, "Invalid or expired token");
+      throw new AppError(401, "missing/invalid token");
     }
 
     // 3. Check JWT secret
@@ -37,7 +37,7 @@ const authenticate = (
     const decoded = jwt.verify(token, jwtSecret);
 
     if (typeof decoded === "string") {
-      throw new AppError(401, "Invalid or expired token");
+      throw new AppError(401, "missing/invalid token");
     }
 
     const payload = decoded as JwtPayload;
@@ -48,7 +48,7 @@ const authenticate = (
       payload.id <= 0 ||
       !["attendee", "organizer"].includes(payload.role)
     ) {
-      throw new AppError(401, "Invalid or expired token");
+      throw new AppError(401, "missing/invalid token");
     }
 
     // 6. Attach authenticated user
@@ -64,7 +64,7 @@ const authenticate = (
       return;
     }
 
-    next(new AppError(401, "Invalid or expired token"));
+    next(new AppError(401, "missing/invalid token"));
   }
 };
 
@@ -72,12 +72,12 @@ const authenticate = (
 export const authorizeRole = (...allowedRoles: UserRole[]) => {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.user) {
-      next(new AppError(401, "Authentication required"));
+      next(new AppError(401, "missing/'invalid token"));
       return;
     }
 
     if (!allowedRoles.includes(req.user.role)) {
-      next(new AppError(403, "Insufficient permissions"));
+      next(new AppError(403, "caller is not an organizer"));
       return;
     }
 

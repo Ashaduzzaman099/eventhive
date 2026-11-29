@@ -39,13 +39,13 @@ const getAllEvents = async (search?: string) => {
 
 const getEventById = async (id: number) => {
   if (!Number.isInteger(id) || id <= 0) {
-    throw new AppError(400, "Invalid event ID");
+    throw new AppError(400, "invalid id");
   }
 
   const event = await eventRepository.getEventById(id);
 
   if (!event) {
-    throw new AppError(404, "Event not found");
+    throw new AppError(404, "event not found");
   }
 
   return event;
@@ -67,7 +67,7 @@ const updateEvent = async (
   }
 
   if (event.organizer_id !== organizerId) {
-    throw new AppError(403, "You are not authorized to update this event");
+    throw new AppError(403, "not the owner");
   }
 
   const allowedFields = [
@@ -97,7 +97,7 @@ const updateEvent = async (
   const updatedEvent = await eventRepository.updateEvent(id, updateData);
 
   if (!updatedEvent) {
-    throw new AppError(404, "Event not found");
+    throw new AppError(404, "event not found");
   }
 
   return updatedEvent;
