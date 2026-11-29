@@ -18,3 +18,5 @@ const main = async () => {
 };
 
 main();
+
+// JWT_SECRET=6b6f26337c51a895ff6bbbef390314f871021b7bbfbcd613072800d180e708e8
