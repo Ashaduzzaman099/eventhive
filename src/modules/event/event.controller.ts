@@ -19,6 +19,7 @@ const createEvent = async (
   }
 };
 
+
 const getAllEvents = async (
   req: Request,
   res: Response,
@@ -40,6 +41,7 @@ const getAllEvents = async (
   }
 };
 
+
 const getEventById = async (
   req: Request,
   res: Response,
@@ -59,6 +61,7 @@ const getEventById = async (
     next(error);
   }
 };
+
 
 const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -81,6 +84,7 @@ const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+
 const deleteEvent= async (req: Request, res: Response, next: NextFunction) => {
   try {
     const eventId = Number(req.params.id);
@@ -96,6 +100,7 @@ const deleteEvent= async (req: Request, res: Response, next: NextFunction) => {
     next(error);
   }
 }
+
 
 export const eventController = {
   createEvent,

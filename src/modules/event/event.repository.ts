@@ -93,7 +93,6 @@ const updateEvent = async (id: number, updateData: Record<string, unknown>) => {
   try {
     await client.query("BEGIN");
 
-    // 1. Lock event row
     const eventResult = await client.query(
       `SELECT * FROM events WHERE id = $1 FOR UPDATE`,
       [id],
@@ -106,7 +105,6 @@ const updateEvent = async (id: number, updateData: Record<string, unknown>) => {
 
     const event = eventResult.rows[0];
 
-    // 2. Calculate confirmed tickets sold
     let availableSeats = event.available_seats;
 
     if (updateData.total_seats !== undefined) {
@@ -129,7 +127,7 @@ const updateEvent = async (id: number, updateData: Record<string, unknown>) => {
       }
     }
 
-    // 3. Allowlist
+
     const allowedFields = [
       "title",
       "description",
@@ -159,9 +157,7 @@ const updateEvent = async (id: number, updateData: Record<string, unknown>) => {
 
     setClauses.push("updated_at = CURRENT_TIMESTAMP");
 
-    // 4. Execute update
     values.push(id);
-
     const result = await client.query(
       `UPDATE events
        SET ${setClauses.join(", ")}
@@ -181,13 +177,13 @@ const updateEvent = async (id: number, updateData: Record<string, unknown>) => {
   }
 };
 
+
 const deleteEvent = async (id: number, organizerId: number) => {
   const client = await pool.connect();
 
   try {
     await client.query("BEGIN");
 
-    // 1. Lock event and verify ownership
     const eventResult = await client.query(
       `SELECT id, organizer_id
        FROM events
@@ -205,7 +201,6 @@ const deleteEvent = async (id: number, organizerId: number) => {
       throw new AppError(403, "not the owner");
     }
 
-    // 2. Check confirmed bookings
     const bookingResult = await client.query(
       `SELECT id
        FROM bookings
@@ -222,7 +217,6 @@ const deleteEvent = async (id: number, organizerId: number) => {
       );
     }
 
-    // 3. Delete event
     await client.query(
       `DELETE FROM events WHERE id = $1`,
       [id],
