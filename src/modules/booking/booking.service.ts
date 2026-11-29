@@ -27,6 +27,24 @@ const createBooking = async (input: CreateBookingInput) => {
     if (event.available_seats < input.ticketsBooked) {
       throw new Error("INSUFFICIENT_SEATS");
     }
+
+    const totalPrice = Number(event.price) * input.ticketsBooked;
+
+    await bookingRepository.updateAvailableSeats(
+      client,
+      input.eventId,
+      input.ticketsBooked,
+    );
+
+    const booking = await bookingRepository.insertBooking(
+      client,
+      input.userId,
+      input.eventId,
+      input.ticketsBooked,
+      totalPrice,
+    );
+
+    return booking;
   });
 };
 
