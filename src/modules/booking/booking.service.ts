@@ -1,4 +1,5 @@
 import type { CreateBookingInput } from "../../types/booking.type.js";
+import { AppError } from "../../utils/app-error.js";
 import { bookingRepository } from "./booking.repository.js";
 
 const createBooking = async (input: CreateBookingInput) => {
@@ -9,23 +10,23 @@ const createBooking = async (input: CreateBookingInput) => {
     );
 
     if (!event) {
-      throw new Error("EVENT_NOT_FOUND");
+      throw new AppError(404, "Event not found");
     }
 
     if (input.role === "organizer" && event.organizer_id === input.userId) {
-      throw new Error("CANNOT_BOOK_OWN_EVENT");
+      throw new AppError(403, "Organizers cannot book their own events");
     }
 
     if (new Date(event.date).getTime() < Date.now()) {
-      throw new Error("EVENT_ALREADY_PASSED");
+      throw new AppError(400, "Event date has already passed");
     }
 
     if (!Number.isInteger(input.ticketsBooked) || input.ticketsBooked <= 0) {
-      throw new Error("INVALID_TICKET_QUANTITY");
+      throw new AppError(400, "Invalid ticket quantity");
     }
 
     if (event.available_seats < input.ticketsBooked) {
-      throw new Error("INSUFFICIENT_SEATS");
+      throw new AppError(400, "Sold Out / Insufficient seats");
     }
 
     const totalPrice = Number(event.price) * input.ticketsBooked;
