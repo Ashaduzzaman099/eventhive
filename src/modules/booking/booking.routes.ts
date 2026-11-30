@@ -13,5 +13,10 @@ router.get(
   authMiddleware.authenticate,
   bookingController.getMyBookingsController,
 );
+router.patch(
+  "/:id/cancel",
+  authMiddleware.authenticate,
+  bookingController.cancelBooking,
+);
 
 export const bookingRouter = router;
