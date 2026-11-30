@@ -1,13 +1,9 @@
 import bcrypt from "bcrypt";
+import jwt, { type Secret } from "jsonwebtoken";
+import { env } from "../../config/env.js";
 import type { SignupInput } from "../../types/auth.type.js";
 import { AppError } from "../../utils/app-error.js";
 import { authRepository } from "./auth.repository.js";
-import jwt, { type Secret } from "jsonwebtoken";
-import { env } from "../../config/env.js";
-
-
-
-
 
 const signupUser = async (input: SignupInput) => {
   const { name, email, password } = input;
@@ -40,7 +36,6 @@ const signupUser = async (input: SignupInput) => {
   return user;
 };
 
-
 interface LoginInput {
   email: string;
   password: string;
@@ -58,10 +53,7 @@ export const loginUser = async (input: LoginInput) => {
   }
 
   // 2. Compare password
-  const isPasswordValid = await bcrypt.compare(
-    password,
-    user.password
-  );
+  const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
     throw new AppError(401, "Invalid email or password");
@@ -74,17 +66,16 @@ export const loginUser = async (input: LoginInput) => {
     throw new AppError(500, "JWT configuration error");
   }
 
-
   const token = jwt.sign(
-  {
-    id: user.id,
-    role: user.role,
-  },
-  jwtSecret as Secret,
-  {
-    expiresIn: "7d",
-  }
-);
+    {
+      id: user.id,
+      role: user.role,
+    },
+    jwtSecret as Secret,
+    {
+      expiresIn: "7d",
+    },
+  );
 
   // 5. Return safe user information
   return {
@@ -98,8 +89,7 @@ export const loginUser = async (input: LoginInput) => {
   };
 };
 
-
-export const authService={
-    signupUser,
-    loginUser,
-}
+export const authService = {
+  signupUser,
+  loginUser,
+};
