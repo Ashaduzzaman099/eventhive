@@ -97,10 +97,79 @@ const findBookingsByUserId = async (userId: number) => {
   return result.rows;
 };
 
+const findBookingForUpdate = async (client: PoolClient, bookingId: number) => {
+  const result = await client.query(
+    `SELECT
+      id,
+      event_id,
+      attendee_id,
+      tickets_booked,
+      total_price,
+      status,
+      created_at,
+      updated_at
+     FROM bookings
+     WHERE id = $1
+     FOR UPDATE`,
+    [bookingId],
+  );
+
+  return result.rows[0] ?? null;
+};
+
+const findEventForCancellation = async (
+  client: PoolClient,
+  eventId: number,
+) => {
+  const result = await client.query(
+    `SELECT
+      id,
+      date,
+      available_seats
+     FROM events
+     WHERE id = $1
+     FOR UPDATE`,
+    [eventId],
+  );
+
+  return result.rows[0] ?? null;
+};
+
+const cancelBookingAndRestoreSeats = async (
+  client: PoolClient,
+  bookingId: number,
+  eventId: number,
+  ticketsBooked: number,
+) => {
+  const bookingResult = await client.query(
+    `UPDATE bookings
+     SET
+       status = 'cancelled',
+       updated_at = CURRENT_TIMESTAMP
+     WHERE id = $1
+     RETURNING *`,
+    [bookingId],
+  );
+
+  await client.query(
+    `UPDATE events
+     SET
+       available_seats = available_seats + $1,
+       updated_at = CURRENT_TIMESTAMP
+     WHERE id = $2`,
+    [ticketsBooked, eventId],
+  );
+
+  return bookingResult.rows[0];
+};
+
 export const bookingRepository = {
   withTransaction,
   findEventForBooking,
   updateAvailableSeats,
   insertBooking,
   findBookingsByUserId,
+  findBookingForUpdate,
+  findEventForCancellation,
+  cancelBookingAndRestoreSeats,
 };
