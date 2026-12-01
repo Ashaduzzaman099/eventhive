@@ -26,3 +26,4 @@ app.get("/", (_req: Request, res: Response) => {
 app.use(globalErrorHandler);
 
 export default app;
+
