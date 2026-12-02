@@ -1,31 +1,43 @@
 import bcrypt from "bcrypt";
-import jwt, { type Secret } from "jsonwebtoken";
+import jwt, { type Secret, type SignOptions } from "jsonwebtoken";
 import { env } from "../../config/env.js";
-import type { SignupInput } from "../../types/auth.type.js";
+import { EMAIL_REGEX, PASSWORD_REGEX, type SignupInput } from "../../types/auth.type.js";
 import { AppError } from "../../utils/app-error.js";
 import { authRepository } from "./auth.repository.js";
 
+
 const signupUser = async (input: SignupInput) => {
-  const { name, email, password } = input;
+  const { name, password } = input;
+  const email = input.email?.trim().toLowerCase();
 
   const role = input.role ?? "attendee";
 
-  // 1. Validate role
+  if (!email || !EMAIL_REGEX.test(email)) {
+    throw new AppError(400, "Invalid email format");
+  }
+
+  if (!password || !PASSWORD_REGEX.test(password)) {
+    throw new AppError(
+      400,
+      "Password must be at least 8 characters long and include uppercase, lowercase, and a number"
+    );
+  }
+  
   if (!["attendee", "organizer"].includes(role)) {
     throw new AppError(400, "Invalid user role");
   }
 
-  // 2. Check duplicate email
+  
   const existingUser = await authRepository.findUserByEmail(email);
 
   if (existingUser) {
     throw new AppError(409, "Email already exists");
   }
 
-  // 3. Hash password
+  
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  // 4. Create user
+  
   const user = await authRepository.createUser({
     name,
     email,
@@ -44,22 +56,21 @@ interface LoginInput {
 export const loginUser = async (input: LoginInput) => {
   const { email, password } = input;
 
-  // 1. Find user
+
   const user = await authRepository.findUserForLogin(email);
 
-  // Same error for invalid email and password
   if (!user) {
-    throw new AppError(401, "Invalid email or password");
+    throw new AppError(401, "invalid email or password");
   }
 
-  // 2. Compare password
+ 
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
-    throw new AppError(401, "Invalid email or password");
+    throw new AppError(401, "invalid email or password");
   }
 
-  // 3. Check JWT secret
+
   const jwtSecret = env.JWT_SECRET;
 
   if (!jwtSecret) {
@@ -73,11 +84,11 @@ export const loginUser = async (input: LoginInput) => {
     },
     jwtSecret as Secret,
     {
-      expiresIn: "7d",
-    },
+      expiresIn: env.JWT_EXPIRES_IN,
+    } as SignOptions,
   );
 
-  // 5. Return safe user information
+
   return {
     token,
     user: {
