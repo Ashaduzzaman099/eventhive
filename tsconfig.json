@@ -5,10 +5,10 @@
     "outDir": "./dist",
 
     /* Runtime Environment */
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "target": "ES2022",
-    "lib": ["ES2022"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "esnext",
+    "lib": ["esnext"],
     "types": ["node"],
 
     /* Strict Type Checking */
