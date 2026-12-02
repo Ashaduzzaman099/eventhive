@@ -18,7 +18,7 @@ const createBookingController = async (
 
     res.status(201).json({
       success: true,
-      message: "Booking created successfully.",
+      message: "Tickets booked successfully",
       data: booking,
     });
   } catch (error) {

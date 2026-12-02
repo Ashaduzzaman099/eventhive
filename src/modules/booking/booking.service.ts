@@ -10,23 +10,23 @@ const createBooking = async (input: CreateBookingInput) => {
     );
 
     if (!event) {
-      throw new AppError(404, "Event not found");
+      throw new AppError(404, "event not found");
     }
 
     if (input.role === "organizer" && event.organizer_id === input.userId) {
-      throw new AppError(403, "Organizers cannot book their own events");
+      throw new AppError(403, "organizer booking own event");
     }
 
     if (new Date(event.date).getTime() < Date.now()) {
-      throw new AppError(400, "Event date has already passed");
+      throw new AppError(400, "validation failure / insufficient seats / event already passed");
     }
 
     if (!Number.isInteger(input.ticketsBooked) || input.ticketsBooked <= 0) {
-      throw new AppError(400, "Invalid ticket quantity");
+      throw new AppError(400, "validation failure / insufficient seats / event already passed");
     }
 
     if (event.available_seats < input.ticketsBooked) {
-      throw new AppError(400, "Sold Out / Insufficient seats");
+      throw new AppError(400, "validation failure / insufficient seats / event already passed");
     }
 
     const totalPrice = Number(event.price) * input.ticketsBooked;
@@ -55,45 +55,40 @@ const getMyBookings = async (userId: number) => {
 
 const cancelBooking = async (bookingId: number, userId: number) => {
   return await bookingRepository.withTransaction(async (client) => {
-    // 1. Find and lock booking
     const booking = await bookingRepository.findBookingForUpdate(
       client,
       bookingId,
     );
 
     if (!booking) {
-      throw new AppError(404, "Booking not found");
+      throw new AppError(404, "booking not found");
     }
 
-    // 2. Check ownership
     if (Number(booking.attendee_id) !== userId) {
-      throw new AppError(403, "You are not authorized to cancel this booking");
+      throw new AppError(403, "booking belongs to another user");
     }
 
-    // 3. Check booking status
     if (booking.status === "cancelled") {
-      throw new AppError(409, "Booking is already cancelled");
+      throw new AppError(409, "already cancelled");
     }
 
-    // 4. Find and lock event
+  
     const event = await bookingRepository.findEventForCancellation(
       client,
       Number(booking.event_id),
     );
 
     if (!event) {
-      throw new AppError(404, "Event not found");
+      throw new AppError(404, "event not found");
     }
 
-    // 5. Check event date
     if (new Date(event.date).getTime() <= Date.now()) {
       throw new AppError(
         400,
-        "Cannot cancel booking after the event has started",
+        "invalid id / event already passed",
       );
     }
 
-    // 6. Cancel booking and restore seats
     const cancelledBooking =
       await bookingRepository.cancelBookingAndRestoreSeats(
         client,
