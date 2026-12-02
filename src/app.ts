@@ -15,7 +15,15 @@ const app: Application = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Database initialization for Vercel
+// Health Check
+app.get("/", (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: "EventHive API is running",
+  });
+});
+
+// Database Initialization
 let dbInitPromise: Promise<void> | null = null;
 
 app.use(async (_req, _res, next) => {
@@ -34,18 +42,12 @@ app.use(async (_req, _res, next) => {
   }
 });
 
-// Routes
+// API Routes
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/events", eventRouter);
 app.use("/api/v1/bookings", bookingRouter);
 
-app.get("/", (_req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: "EventHive API is running",
-  });
-});
-
+// Global Error Handler
 app.use(globalErrorHandler);
 
 export default app;

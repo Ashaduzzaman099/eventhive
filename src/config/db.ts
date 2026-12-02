@@ -2,12 +2,19 @@ import { Pool } from "pg";
 import { env } from "./env.js";
 
 export const pool = new Pool({
-  connectionString: env.DATABASE_URL
+  connectionString: env.DATABASE_URL,
+  max: 1,
+  idleTimeoutMillis: 10000,
+  connectionTimeoutMillis: 10000,
 });
 
-export const initDB = async (): Promise<void> => {
-  try {
-    await pool.query(`
+let initializationPromise: Promise<void> | null = null;
+
+export const initDB = (): Promise<void> => {
+  if (!initializationPromise) {
+    initializationPromise = (async () => {
+      try {
+        await pool.query(`
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
         name VARCHAR(255) NOT NULL,
@@ -20,7 +27,7 @@ export const initDB = async (): Promise<void> => {
       );
     `);
 
-    await pool.query(`
+        await pool.query(`
       CREATE TABLE IF NOT EXISTS events (
         id SERIAL PRIMARY KEY,
         title VARCHAR(255) NOT NULL,
@@ -43,7 +50,7 @@ export const initDB = async (): Promise<void> => {
       );
     `);
 
-    await pool.query(`
+        await pool.query(`
       CREATE TABLE IF NOT EXISTS bookings (
         id SERIAL PRIMARY KEY,
 
@@ -67,7 +74,7 @@ export const initDB = async (): Promise<void> => {
       );
     `);
 
-    await pool.query(`
+        await pool.query(`
       CREATE OR REPLACE FUNCTION update_updated_at_column()
       RETURNS TRIGGER AS $$
       BEGIN
@@ -77,7 +84,7 @@ export const initDB = async (): Promise<void> => {
       $$ LANGUAGE plpgsql;
     `);
 
-    await pool.query(`
+        await pool.query(`
       DROP TRIGGER IF EXISTS update_users_updated_at ON users;
 
       CREATE TRIGGER update_users_updated_at
@@ -100,9 +107,14 @@ export const initDB = async (): Promise<void> => {
       EXECUTE FUNCTION update_updated_at_column();
     `);
 
-    console.log("Database tables created successfully!");
-  } catch (error) {
-    console.error("Database initialization failed:", error);
-    throw error;
+        console.log("Database initialization successful");
+      } catch (error) {
+        initializationPromise = null;
+        console.error("Database initialization failed:", error);
+        throw error;
+      }
+    })();
   }
+
+  return initializationPromise;
 };
