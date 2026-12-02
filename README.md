@@ -367,7 +367,7 @@ Sensitive information, stack traces, and raw database errors are not exposed in 
 - **Live API URL:** [EventHive Live API](https://eventhive-roan.vercel.app)
 - **GitHub Repository:** [Ashaduzzaman099/eventhive](https://github.com/Ashaduzzaman099/eventhive)
 
-**Interview Video:** YOUR_INTERVIEW_VIDEO_URL
+**Interview Video:** [INTERVIEW_VIDEO_URL](https://drive.google.com/file/d/16wZCqLXf5rPPQfFNlwkWy2CZu5fwBRu5/view?usp=sharing)
 
 Deployment platform and database provider:
 
