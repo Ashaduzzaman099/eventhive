@@ -1,4 +1,3 @@
-
 # EventHive – Event & Ticket Booking Platform
 
 A modular RESTful backend API for managing community events, ticket bookings, seat inventory, and role-based access control.
@@ -16,18 +15,18 @@ The application uses PostgreSQL for data persistence and JWT-based authenticatio
 
 ## Project Information
 
-| Item | Details |
-|---|---|
-| Project Name | EventHive |
-| Assignment | Assignment 2 – Event & Ticket Booking Platform |
-| Backend | Node.js, Express.js |
-| Language | TypeScript |
-| Database | PostgreSQL |
-| Database Driver | node-postgres (`pg`) |
-| Authentication | JSON Web Token (JWT) |
-| Password Hashing | bcrypt |
-| Validation | Zod (if implemented) |
-| Architecture | Feature-based Layered Architecture |
+| Item             | Details                                        |
+| ---------------- | ---------------------------------------------- |
+| Project Name     | EventHive                                      |
+| Assignment       | Assignment 2 – Event & Ticket Booking Platform |
+| Backend          | Node.js, Express.js                            |
+| Language         | TypeScript                                     |
+| Database         | PostgreSQL                                     |
+| Database Driver  | node-postgres (`pg`)                           |
+| Authentication   | JSON Web Token (JWT)                           |
+| Password Hashing | bcrypt                                         |
+| Validation       | Zod (if implemented)                           |
+| Architecture     | Feature-based Layered Architecture             |
 
 ## Technology Stack
 
@@ -46,15 +45,15 @@ The project follows a feature-based layered architecture:
 
 **Route → Controller → Service → Repository**
 
-| Layer | Responsibility |
-|---|---|
-| Routes | Define API endpoints and attach middleware |
-| Controllers | Handle HTTP requests and responses |
-| Services | Implement business logic and coordinate operations |
-| Repositories | Execute database queries using parameterized SQL |
-| Middleware | Authentication, validation, and centralized error handling |
-| Config | Database connection and environment configuration |
-| Utils | Reusable application utilities and custom errors |
+| Layer        | Responsibility                                             |
+| ------------ | ---------------------------------------------------------- |
+| Routes       | Define API endpoints and attach middleware                 |
+| Controllers  | Handle HTTP requests and responses                         |
+| Services     | Implement business logic and coordinate operations         |
+| Repositories | Execute database queries using parameterized SQL           |
+| Middleware   | Authentication, validation, and centralized error handling |
+| Config       | Database connection and environment configuration          |
+| Utils        | Reusable application utilities and custom errors           |
 
 All SQL queries are handled exclusively in the repository layer.
 
@@ -74,8 +73,6 @@ eventhive/
     ├── app.ts
     ├── server.ts
     │
-    ├── db/
-    │   └── index.ts
     │
     ├── config/
     │   ├── db.ts
@@ -83,8 +80,8 @@ eventhive/
     │
     ├── middleware/
     │   ├── auth.middleware.ts
-    │   ├── validate.middleware.ts
-    │   └── error.middleware.ts
+    │   │
+    │   └── globalErrorHandler.ts
     │
     ├── types/
     │   └── express.d.ts
@@ -240,28 +237,28 @@ Check `package.json` for the actual available scripts.
 
 ### Authentication APIs
 
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| POST | `/auth/signup` | Public | Register a new user |
-| POST | `/auth/login` | Public | Login and receive JWT |
+| Method | Endpoint       | Access | Description           |
+| ------ | -------------- | ------ | --------------------- |
+| POST   | `/auth/signup` | Public | Register a new user   |
+| POST   | `/auth/login`  | Public | Login and receive JWT |
 
 ### Event APIs
 
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| POST | `/events` | Organizer | Create an event |
-| GET | `/events` | Public | Retrieve all events |
-| GET | `/events/:id` | Public | Retrieve a single event |
-| PATCH | `/events/:id` | Event Owner | Update an event |
-| DELETE | `/events/:id` | Event Owner | Delete an event |
+| Method | Endpoint      | Access      | Description             |
+| ------ | ------------- | ----------- | ----------------------- |
+| POST   | `/events`     | Organizer   | Create an event         |
+| GET    | `/events`     | Public      | Retrieve all events     |
+| GET    | `/events/:id` | Public      | Retrieve a single event |
+| PATCH  | `/events/:id` | Event Owner | Update an event         |
+| DELETE | `/events/:id` | Event Owner | Delete an event         |
 
 ### Booking APIs
 
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| POST | `/bookings` | Authenticated Users | Book event tickets |
-| GET | `/bookings` | Authenticated Users | Retrieve own booking history |
-| PATCH | `/bookings/:id/cancel` | Booking Owner | Cancel a booking |
+| Method | Endpoint               | Access              | Description                  |
+| ------ | ---------------------- | ------------------- | ---------------------------- |
+| POST   | `/bookings`            | Authenticated Users | Book event tickets           |
+| GET    | `/bookings`            | Authenticated Users | Retrieve own booking history |
+| PATCH  | `/bookings/:id/cancel` | Booking Owner       | Cancel a booking             |
 
 ## Authentication & Authorization
 
@@ -327,16 +324,16 @@ The application uses centralized error handling with a custom `AppError` class.
 
 Standard HTTP status codes:
 
-| Status | Description |
-|---|---|
-| 200 | Successful operation |
-| 201 | Resource created |
-| 400 | Validation or business rule error |
-| 401 | Unauthorized |
-| 403 | Forbidden |
-| 404 | Resource not found |
-| 409 | Conflict |
-| 500 | Internal server error |
+| Status | Description                       |
+| ------ | --------------------------------- |
+| 200    | Successful operation              |
+| 201    | Resource created                  |
+| 400    | Validation or business rule error |
+| 401    | Unauthorized                      |
+| 403    | Forbidden                         |
+| 404    | Resource not found                |
+| 409    | Conflict                          |
+| 500    | Internal server error             |
 
 Standard success response:
 
@@ -367,18 +364,15 @@ Sensitive information, stack traces, and raw database errors are not exposed in 
 
 ## Deployment
 
-**Live API URL:** YOUR_DEPLOYED_API_URL
-
-**GitHub Repository:** YOUR_GITHUB_REPOSITORY_URL
+- **Live API URL:** [EventHive Live API](https://eventhive-roan.vercel.app)
+- **GitHub Repository:** [Ashaduzzaman099/eventhive](https://github.com/Ashaduzzaman099/eventhive)
 
 **Interview Video:** YOUR_INTERVIEW_VIDEO_URL
 
 Deployment platform and database provider:
 
-- Backend: Render / Railway
-- Database: NeonDB / Supabase / Aiven
-
-Update these details after successful deployment.
+- Backend: Vercel
+- Database: NeonDB
 
 ## Testing Checklist
 
